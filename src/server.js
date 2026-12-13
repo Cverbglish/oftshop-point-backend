@@ -107,13 +107,18 @@ export function createApp({
       );
       const createdAction = await readJson(createResponse);
       if (!createResponse.ok) {
+        const message = mercadoPagoError(
+          createdAction,
+          createResponse.status,
+          'Mercado Pago rechazó la orden de impresión.',
+        );
+        console.error('Mercado Pago rejected print request', {
+          status: createResponse.status,
+          message,
+        });
         return response.status(502).json({
           success: false,
-          message: mercadoPagoError(
-            createdAction,
-            createResponse.status,
-            'Mercado Pago rechazó la orden de impresión.',
-          ),
+          message,
         });
       }
 
@@ -143,6 +148,9 @@ export function createApp({
       }
 
       if (action.status === 'failed' || action.status === 'canceled') {
+        console.error('Mercado Pago print action did not complete', {
+          status: action.status,
+        });
         return response.status(502).json({
           success: false,
           status: action.status,
@@ -151,6 +159,9 @@ export function createApp({
         });
       }
 
+      console.warn('Mercado Pago print action remains unconfirmed', {
+        status: action.status,
+      });
       return response.status(504).json({
         success: false,
         status: action.status,
@@ -315,6 +326,12 @@ function mercadoPagoError(body, status, fallback) {
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
+  const port = Number(process.env.PORT ?? 3000);
+  createApp().listen(port, '0.0.0.0', () => {
+    console.log(`Point printing backend listening on port ${port}`);
+  });
+}
+
   const port = Number(process.env.PORT ?? 3000);
   createApp().listen(port, '0.0.0.0', () => {
     console.log(`Point printing backend listening on port ${port}`);
