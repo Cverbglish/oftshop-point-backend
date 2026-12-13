@@ -331,9 +331,3 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
     console.log(`Point printing backend listening on port ${port}`);
   });
 }
-
-  const port = Number(process.env.PORT ?? 3000);
-  createApp().listen(port, '0.0.0.0', () => {
-    console.log(`Point printing backend listening on port ${port}`);
-  });
-}
