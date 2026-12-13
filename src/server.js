@@ -30,6 +30,18 @@ export function createApp({
       legacyHeaders: false,
     }),
   );
+  app.use((request, response, next) => {
+    if (request.method === 'POST' && request.path === '/imprimir') {
+      const startedAt = Date.now();
+      response.on('finish', () => {
+        console.info('Point print request completed', {
+          status: response.statusCode,
+          durationMs: Date.now() - startedAt,
+        });
+      });
+    }
+    next();
+  });
 
   app.get('/healthz', (_request, response) => {
     response.json({ status: 'ok' });
